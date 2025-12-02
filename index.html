@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TextNow - Dark Theme</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+
+        .controls {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .control-group label {
+            color: #e0e0e0;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        input[type="color"] {
+            width: 40px;
+            height: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+        }
+
+        input[type="range"] {
+            width: 100px;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4a9eff;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(74, 158, 255, 0.4);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #4a9eff;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 8px rgba(74, 158, 255, 0.4);
+        }
+
+        select {
+            padding: 6px 12px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e0e0;
+            font-size: 13px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #e0e0e0;
+        }
+
+        .toggle-btn {
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(74, 158, 255, 0.2);
+            color: #4a9eff;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .toggle-btn:hover {
+            background: rgba(74, 158, 255, 0.3);
+        }
+
+        .toggle-btn.active {
+            background: #4a9eff;
+            color: white;
+        }
+
+        .reset-btn {
+            margin-left: auto;
+            padding: 6px 14px;
+            border-radius: 6px;
+            border: none;
+            background: rgba(255, 74, 74, 0.2);
+            color: #ff4a4a;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 74, 74, 0.3);
+        }
+
+        #textnowFrame {
+            position: fixed;
+            top: 56px;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 56px);
+            border: none;
+            background: #0a0a0a;
+        }
+
+        .value-display {
+            color: #4a9eff;
+            font-size: 12px;
+            min-width: 35px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="controls">
+        <div class="control-group">
+            <label>BG Color:</label>
+            <input type="color" id="bgColor" value="#0a0a0a">
+        </div>
+        
+        <div class="control-group">
+            <label>Accent:</label>
+            <input type="color" id="accentColor" value="#4a9eff">
+        </div>
+        
+        <div class="control-group">
+            <label>Brightness:</label>
+            <input type="range" id="brightness" min="50" max="150" value="90">
+            <span class="value-display" id="brightnessValue">90%</span>
+        </div>
+        
+        <div class="control-group">
+            <label>Contrast:</label>
+            <input type="range" id="contrast" min="80" max="150" value="110">
+            <span class="value-display" id="contrastValue">110%</span>
+        </div>
+        
+        <div class="control-group">
+            <label>Blur:</label>
+            <input type="range" id="blur" min="0" max="5" value="0" step="0.5">
+            <span class="value-display" id="blurValue">0px</span>
+        </div>
+        
+        <div class="control-group">
+            <label>Filter:</label>
+            <select id="filterMode">
+                <option value="none">None</option>
+                <option value="grayscale">Grayscale</option>
+                <option value="sepia">Sepia</option>
+                <option value="high-contrast">High Contrast</option>
+            </select>
+        </div>
+        
+        <button class="toggle-btn" id="invertBtn">Invert Colors</button>
+        
+        <button class="reset-btn" id="resetBtn">Reset All</button>
+    </div>
+
+    <iframe id="textnowFrame" src="https://www.textnow.com/messaging"></iframe>
+
+    <script>
+        const frame = document.getElementById('textnowFrame');
+        const bgColor = document.getElementById('bgColor');
+        const accentColor = document.getElementById('accentColor');
+        const brightness = document.getElementById('brightness');
+        const contrast = document.getElementById('contrast');
+        const blur = document.getElementById('blur');
+        const filterMode = document.getElementById('filterMode');
+        const invertBtn = document.getElementById('invertBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        const brightnessValue = document.getElementById('brightnessValue');
+        const contrastValue = document.getElementById('contrastValue');
+        const blurValue = document.getElementById('blurValue');
+
+        let isInverted = false;
+
+        // Load saved settings
+        function loadSettings() {
+            const saved = localStorage.getItem('textnowSettings');
+            if (saved) {
+                const settings = JSON.parse(saved);
+                bgColor.value = settings.bgColor || '#0a0a0a';
+                accentColor.value = settings.accentColor || '#4a9eff';
+                brightness.value = settings.brightness || 90;
+                contrast.value = settings.contrast || 110;
+                blur.value = settings.blur || 0;
+                filterMode.value = settings.filterMode || 'none';
+                isInverted = settings.isInverted || false;
+                if (isInverted) invertBtn.classList.add('active');
+            }
+            applyStyles();
+        }
+
+        // Save settings
+        function saveSettings() {
+            const settings = {
+                bgColor: bgColor.value,
+                accentColor: accentColor.value,
+                brightness: brightness.value,
+                contrast: contrast.value,
+                blur: blur.value,
+                filterMode: filterMode.value,
+                isInverted: isInverted
+            };
+            localStorage.setItem('textnowSettings', JSON.stringify(settings));
+        }
+
+        function applyStyles() {
+            let filters = [];
+            
+            filters.push(`brightness(${brightness.value}%)`);
+            filters.push(`contrast(${contrast.value}%)`);
+            
+            if (blur.value > 0) {
+                filters.push(`blur(${blur.value}px)`);
+            }
+            
+            if (isInverted) {
+                filters.push('invert(1) hue-rotate(180deg)');
+            }
+            
+            switch(filterMode.value) {
+                case 'grayscale':
+                    filters.push('grayscale(1)');
+                    break;
+                case 'sepia':
+                    filters.push('sepia(0.8)');
+                    break;
+                case 'high-contrast':
+                    filters.push('contrast(150%) saturate(1.5)');
+                    break;
+            }
+            
+            frame.style.filter = filters.join(' ');
+            frame.style.background = bgColor.value;
+            document.body.style.background = bgColor.value;
+            
+            // Update value displays
+            brightnessValue.textContent = brightness.value + '%';
+            contrastValue.textContent = contrast.value + '%';
+            blurValue.textContent = blur.value + 'px';
+            
+            // Update accent colors
+            document.documentElement.style.setProperty('--accent-color', accentColor.value);
+            
+            saveSettings();
+        }
+
+        // Event listeners
+        bgColor.addEventListener('input', applyStyles);
+        accentColor.addEventListener('input', applyStyles);
+        brightness.addEventListener('input', applyStyles);
+        contrast.addEventListener('input', applyStyles);
+        blur.addEventListener('input', applyStyles);
+        filterMode.addEventListener('change', applyStyles);
+
+        invertBtn.addEventListener('click', () => {
+            isInverted = !isInverted;
+            invertBtn.classList.toggle('active');
+            applyStyles();
+        });
+
+        resetBtn.addEventListener('click', () => {
+            bgColor.value = '#0a0a0a';
+            accentColor.value = '#4a9eff';
+            brightness.value = 90;
+            contrast.value = 110;
+            blur.value = 0;
+            filterMode.value = 'none';
+            isInverted = false;
+            invertBtn.classList.remove('active');
+            applyStyles();
+        });
+
+        // Load settings on startup
+        loadSettings();
+    </script>
+</body>
+</html>
