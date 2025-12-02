@@ -30,6 +30,7 @@
             z-index: 1000;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
             border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            flex-wrap: wrap;
         }
 
         .control-group {
@@ -137,13 +138,30 @@
             background: rgba(255, 74, 74, 0.3);
         }
 
-        #textnowFrame {
+        .launch-btn {
+            padding: 8px 20px;
+            border-radius: 6px;
+            border: none;
+            background: linear-gradient(135deg, #4a9eff 0%, #357abd 100%);
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(74, 158, 255, 0.3);
+        }
+
+        .launch-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(74, 158, 255, 0.4);
+        }
+
+        .browser-container {
             position: fixed;
             top: 56px;
             left: 0;
             width: 100%;
             height: calc(100% - 56px);
-            border: none;
             background: #0a0a0a;
         }
 
@@ -153,10 +171,54 @@
             min-width: 35px;
             text-align: center;
         }
+
+        .info-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #e0e0e0;
+            z-index: 999;
+        }
+
+        .info-message h2 {
+            font-size: 24px;
+            margin-bottom: 15px;
+            color: #4a9eff;
+        }
+
+        .info-message p {
+            font-size: 16px;
+            margin-bottom: 25px;
+            opacity: 0.8;
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(74, 158, 255, 0.2);
+            border-top-color: #4a9eff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        webview {
+            width: 100%;
+            height: 100%;
+        }
     </style>
 </head>
 <body>
     <div class="controls">
+        <button class="launch-btn" id="launchBtn"> Open TextNow</button>
+        
         <div class="control-group">
             <label>BG Color:</label>
             <input type="color" id="bgColor" value="#0a0a0a">
@@ -200,10 +262,18 @@
         <button class="reset-btn" id="resetBtn">Reset All</button>
     </div>
 
-    <iframe id="textnowFrame" src="https://www.textnow.com/messaging"></iframe>
+    <div class="browser-container" id="browserContainer">
+        <div class="info-message" id="infoMessage">
+            <h2>TextNow Dark Theme Launcher</h2>
+            <p>Click the "Open TextNow" button above to launch TextNow.com</p>
+            <p style="font-size: 14px; opacity: 0.6;">Your customization settings will apply to the site!</p>
+        </div>
+    </div>
 
     <script>
-        const frame = document.getElementById('textnowFrame');
+        const browserContainer = document.getElementById('browserContainer');
+        const infoMessage = document.getElementById('infoMessage');
+        const launchBtn = document.getElementById('launchBtn');
         const bgColor = document.getElementById('bgColor');
         const accentColor = document.getElementById('accentColor');
         const brightness = document.getElementById('brightness');
@@ -218,6 +288,7 @@
         const blurValue = document.getElementById('blurValue');
 
         let isInverted = false;
+        let currentFrame = null;
 
         // Load saved settings
         function loadSettings() {
@@ -276,8 +347,10 @@
                     break;
             }
             
-            frame.style.filter = filters.join(' ');
-            frame.style.background = bgColor.value;
+            if (currentFrame) {
+                currentFrame.style.filter = filters.join(' ');
+            }
+            browserContainer.style.background = bgColor.value;
             document.body.style.background = bgColor.value;
             
             // Update value displays
@@ -285,13 +358,38 @@
             contrastValue.textContent = contrast.value + '%';
             blurValue.textContent = blur.value + 'px';
             
-            // Update accent colors
-            document.documentElement.style.setProperty('--accent-color', accentColor.value);
-            
             saveSettings();
         }
 
+        function launchTextNow() {
+            // Remove info message
+            if (infoMessage) {
+                infoMessage.style.display = 'none';
+            }
+
+            // Create iframe
+            if (!currentFrame) {
+                currentFrame = document.createElement('iframe');
+                currentFrame.style.width = '100%';
+                currentFrame.style.height = '100%';
+                currentFrame.style.border = 'none';
+                currentFrame.style.background = bgColor.value;
+                currentFrame.src = 'https://www.textnow.com/messaging';
+                browserContainer.appendChild(currentFrame);
+                
+                // Apply styles after a short delay
+                setTimeout(() => {
+                    applyStyles();
+                }, 100);
+            }
+
+            launchBtn.textContent = '✓ TextNow Loaded';
+            launchBtn.style.background = 'rgba(74, 255, 158, 0.3)';
+            launchBtn.style.color = '#4affae';
+        }
+
         // Event listeners
+        launchBtn.addEventListener('click', launchTextNow);
         bgColor.addEventListener('input', applyStyles);
         accentColor.addEventListener('input', applyStyles);
         brightness.addEventListener('input', applyStyles);
@@ -319,6 +417,12 @@
 
         // Load settings on startup
         loadSettings();
+
+        // Auto-launch option
+        const autoLaunch = localStorage.getItem('textnowAutoLaunch');
+        if (autoLaunch === 'true') {
+            setTimeout(launchTextNow, 500);
+        }
     </script>
 </body>
 </html>
